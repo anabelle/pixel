@@ -23,7 +23,7 @@ services:
       - DATA_DIR=/app/conversations
       - CHARACTER_PATH=/app/character.md
       - AI_PROVIDER=zai
-      - AI_MODEL=glm-5.3
+      - AI_MODEL=glm-5.4  # 2026-12-04: 5.3→5.4, decisión de Pixel (sib #84/#105). Vive aquí, no en ../.env: compose environment pisa env_file y `docker restart` no relee el compose (aplicar con recreate)
       - DIGEST_PERIODIC=false  # owner opt-out 2026-09-18 — authoritative here (compose environment beats .env regeneration); instant alerts unaffected
       - GEMINI_API_KEY=${GOOGLE_GENERATIVE_AI_API_KEY}
       - HOST_PIXEL_ROOT=/home/pixel/pixel
