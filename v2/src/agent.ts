@@ -277,7 +277,7 @@ function makeZaiModel(modelId: string, reasoning: boolean = false) {
   // (empirically verified 2026-08-18: "low"→0 reasoning tokens, "high"→~73).
   // Override pi-ai's zai binary-thinking compat so reasoning_effort is sent instead.
   const compat =
-    modelId === "glm-5.3"
+    modelId === "glm-5.3" || modelId === "glm-5.4"
       ? { thinkingFormat: "openai" as const, supportsReasoningEffort: true }
       : undefined;
   return {
