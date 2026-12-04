@@ -6,6 +6,9 @@ on:
     paths-ignore:
       - '**.md'
       - 'docs/**'
+# Disparo: (1) si CUALQUIER commit del push lleva [skip ci] la corrida no se crea, aunque
+# el commit cabeza no lo lleve; (2) un commit vacío tampoco la dispara (paths-ignore: sin
+# archivos cambiados no corre).
 
 # Prevent concurrent deployments
 concurrency:
