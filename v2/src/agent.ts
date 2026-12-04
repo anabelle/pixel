@@ -270,7 +270,7 @@ function makeZaiModel(modelId: string, reasoning: boolean = false) {
   // GLM-5.x series shares the same large-context / high-output envelope.
   // glm-5.3 is the current primary (2026-08-18); glm-5.2/5.1 retained as
   // explicit fallbacks (Z.AI silently routed 5.1 -> 5.2 server-side).
-  const isGlm5Series = modelId === "glm-5.1" || modelId === "glm-5.2" || modelId === "glm-5.3";
+  const isGlm5Series = modelId === "glm-5.1" || modelId === "glm-5.2" || modelId === "glm-5.3" || modelId === "glm-5.4";
   // GLM-5.3 BREAKING CHANGE: thinking can no longer be disabled server-side —
   // `thinking:{type:"disabled"}` is silently ignored (always-on ~36+ reasoning tokens
   // even for trivial prompts). Effort now goes through top-level `reasoning_effort`
