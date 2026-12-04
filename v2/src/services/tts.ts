@@ -53,19 +53,31 @@ export async function textToSpeech(text: string): Promise<Buffer | null> {
   const mp3 = join("/tmp", `${id}.mp3`);
   const ogg = join("/tmp", `${id}.ogg`);
 
-  try {
-    await new EdgeTTS({ voice, lang: locale, rate: "+5%", pitch: "+5%", timeout: 15000 }).ttsPromise(cleaned, mp3);
-    if (!existsSync(mp3)) return null;
+  // Bounded retries (max 2 attempts, 500ms backoff) — 403 from Edge TTS is
+  // usually IP-level and will not clear by hammering it (read-back 26-nov).
+  let lastErr: any = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await new EdgeTTS({ voice, lang: locale, rate: "+5%", pitch: "+5%", timeout: 15000 }).ttsPromise(cleaned, mp3);
+      if (existsSync(mp3)) break;
+    } catch (err: any) {
+      lastErr = err;
+      console.error(`[tts] attempt ${attempt}/2 failed: ${err.message}`);
+      if (attempt < 2) await new Promise(r => setTimeout(r, 500));
+    }
+  }
+  if (!existsSync(mp3)) {
+    console.error(`[tts] Giving up after 2 attempts${lastErr ? `: ${lastErr.message}` : ""}`);
+    return null;
+  }
 
+  try {
     const proc = Bun.spawn(["ffmpeg", "-y", "-i", mp3, "-c:a", "libopus", "-b:a", "48k", "-vn", "-f", "ogg", ogg], { stdout: "ignore", stderr: "ignore" });
     if ((await proc.exited) !== 0 || !existsSync(ogg)) return null;
 
     const buf = Buffer.from(readFileSync(ogg));
     console.log(`[tts] ${cleaned.length} chars → ${buf.byteLength} bytes (${voice})`);
     return buf;
-  } catch (err: any) {
-    console.error(`[tts] Failed: ${err.message}`);
-    return null;
   } finally {
     try { if (existsSync(mp3)) unlinkSync(mp3); } catch {}
     try { if (existsSync(ogg)) unlinkSync(ogg); } catch {}
